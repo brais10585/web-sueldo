@@ -116,8 +116,14 @@
     }
     .breakdown li:last-child { border-bottom: none; }
 
+    .disclaimer {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .affiliate-box {
-      margin-top: 20px;
+      margin-top: 18px;
       padding: 16px;
       border-radius: 8px;
       background: #f0fdf4;
@@ -207,7 +213,7 @@
           </select>
         </div>
 
-        <button onclick="calcular()">Calcular Sueldo Neto</button>
+        <button type="button" onclick="calcular()">Calcular Sueldo Neto</button>
       </div>
 
       <div class="card">
@@ -222,6 +228,10 @@
           <li><span>Seguridad Social:</span> <strong id="ss-res">1.814 €</strong></li>
           <li id="fila-extra"><span>Cada paga extra (x2):</span> <strong id="paga-extra">1.576 €</strong></li>
         </ul>
+
+        <p class="disclaimer">
+          Cálculo orientativo basado en estimación general de IRPF y cotizaciones. La retención real puede variar según tu comunidad autónoma, convenio o situación personal.
+        </p>
 
         <div class="affiliate-box">
           <strong>¿Quieres sacar más partido a tu nómina?</strong><br/>
@@ -301,7 +311,7 @@
     }
 
     function calcular() {
-      const bruto = parseFloat(document.getElementById('bruto').value) || 0;
+      const bruto = Math.max(0, parseFloat(document.getElementById('bruto').value) || 0);
       const pagas = parseInt(document.getElementById('pagas').value, 10);
       const contrato = document.getElementById('contrato').value;
       const situacion = document.getElementById('situacion').value;
@@ -315,7 +325,7 @@
 
       const netoAnual = Math.max(0, bruto - ssAnual - irpfAnual);
       const netoMensual = netoAnual / pagas;
-      const porcentajeIRPF = bruto > 0 ? ((irpfAnual / bruto) * 100).toFixed(1) : 0;
+      const porcentajeIRPF = bruto > 0 ? ((irpfAnual / bruto) * 100).toFixed(1).replace('.', ',') : '0,0';
 
       const fmt = (n) => Math.round(n).toLocaleString('es-ES') + ' €';
 
@@ -332,6 +342,11 @@
         filaExtra.style.display = 'none';
       }
     }
+
+    ['bruto', 'pagas', 'contrato', 'situacion'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', calcular);
+      document.getElementById(id).addEventListener('change', calcular);
+    });
 
     calcular();
   </script>
