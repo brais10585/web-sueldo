@@ -1,5 +1,7 @@
 from pathlib import Path
 
+BASE_URL = "https://brais10585.github.io/web-sueldo/"
+
 salarios = [
     18000, 20000, 22000, 24000, 25000, 26000, 28000, 30000,
     32000, 35000, 38000, 40000, 45000, 50000, 55000, 60000
@@ -14,18 +16,21 @@ for s in salarios:
 
 bloque_enlaces = "\n        ".join(enlaces_html)
 
-index_actualizado = plantilla.replace(
-    "<!-- Se rellena automáticamente con el script de Python -->",
-    bloque_enlaces
-)
-Path("index.html").write_text(index_actualizado, encoding="utf-8")
+if "<!-- Se rellena automáticamente con el script de Python -->" in plantilla:
+    index_actualizado = plantilla.replace(
+        "<!-- Se rellena automáticamente con el script de Python -->",
+        bloque_enlaces
+    )
+    Path("index.html").write_text(index_actualizado, encoding="utf-8")
+else:
+    index_actualizado = plantilla
 
-urls_sitemap = ["https://tudominio.com/"]
+urls_sitemap = [BASE_URL]
 
 for s in salarios:
     s_fmt = f"{s:,}".replace(",", ".")
     nombre_archivo = f"sueldo-neto-{s}.html"
-    urls_sitemap.append(f"https://tudominio.com/{nombre_archivo}")
+    urls_sitemap.append(f"{BASE_URL}{nombre_archivo}")
 
     pagina = index_actualizado
     pagina = pagina.replace(
