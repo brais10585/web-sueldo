@@ -47,6 +47,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px;
+      align-items: start;
     }
 
     @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } }
@@ -93,7 +94,7 @@
       border-radius: 10px;
       padding: 20px;
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .result-box span {
@@ -110,34 +111,39 @@
     .breakdown li {
       display: flex;
       justify-content: space-between;
-      padding: 10px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--border);
       font-size: 0.95rem;
     }
     .breakdown li:last-child { border-bottom: none; }
 
     .disclaimer {
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: 0.8rem;
       color: var(--muted);
     }
 
     .affiliate-box {
-      margin-top: 18px;
-      padding: 16px;
+      margin-top: 22px;
+      padding: 14px 16px;
       border-radius: 8px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      font-size: 0.92rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 0.88rem;
+      color: #334155;
     }
+
+    .affiliate-box strong { color: var(--text); }
 
     .affiliate-box a {
       display: inline-block;
-      margin-top: 8px;
-      color: #15803d;
-      font-weight: 700;
+      margin-top: 6px;
+      color: var(--primary);
+      font-weight: 600;
       text-decoration: none;
     }
+
+    .affiliate-box a:hover { text-decoration: underline; }
 
     .seo-content {
       margin-top: 32px;
@@ -174,7 +180,7 @@
     .links-grid a:hover { background: var(--accent-bg); }
 
     .table-wrap { overflow-x: auto; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; min-width: 480px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: var(--bg); font-weight: 700; }
   </style>
@@ -226,14 +232,14 @@
       <div class="card">
         <div class="result-box">
           <span>Sueldo Neto Mensual</span>
-          <strong id="neto-mes">1.576 €</strong>
+          <strong id="neto-mes">1.558 €</strong>
         </div>
 
         <ul class="breakdown">
-          <li><span>Neto Anual:</span> <strong id="neto-anual">22.064 €</strong></li>
-          <li><span>Retención IRPF est.:</span> <strong id="irpf-res">14,7% (4.116 €)</strong></li>
+          <li><span>Neto Anual:</span> <strong id="neto-anual">21.819 €</strong></li>
+          <li><span>Retención IRPF est.:</span> <strong id="irpf-res">15,6% (4.367 €)</strong></li>
           <li><span>Seguridad Social:</span> <strong id="ss-res">1.814 €</strong></li>
-          <li id="fila-extra"><span>Cada paga extra (x2):</span> <strong id="paga-extra">1.576 €</strong></li>
+          <li id="fila-extra"><span>Cada paga extra (x2):</span> <strong id="paga-extra">1.558 €</strong></li>
         </ul>
 
         <p class="disclaimer">
@@ -242,7 +248,7 @@
 
         <div class="affiliate-box">
           <strong>¿Quieres sacar más partido a tu nómina?</strong><br/>
-          Compara las mejores cuentas remuneradas sin comisiones para hacer crecer tus ahorros cada mes.<br/>
+          Compara cuentas remuneradas sin comisiones para hacer crecer tus ahorros mes a mes.<br/>
           <a href="#tu-enlace-afiliado" rel="nofollow sponsored">Ver comparativa de cuentas →</a>
         </div>
       </div>
@@ -292,18 +298,7 @@
               <th>Neto anual est.</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><td>15.000 €</td><td>986 €</td><td>1.150 €</td><td>13.802 €</td></tr>
-            <tr><td>18.000 €</td><td>1.147 €</td><td>1.339 €</td><td>16.064 €</td></tr>
-            <tr><td>20.000 €</td><td>1.239 €</td><td>1.446 €</td><td>17.346 €</td></tr>
-            <tr><td>24.000 €</td><td>1.404 €</td><td>1.638 €</td><td>19.656 €</td></tr>
-            <tr><td>28.000 €</td><td>1.576 €</td><td>1.838 €</td><td>22.064 €</td></tr>
-            <tr><td>30.000 €</td><td>1.655 €</td><td>1.931 €</td><td>23.171 €</td></tr>
-            <tr><td>35.000 €</td><td>1.842 €</td><td>2.149 €</td><td>25.788 €</td></tr>
-            <tr><td>40.000 €</td><td>2.011 €</td><td>2.346 €</td><td>28.154 €</td></tr>
-            <tr><td>50.000 €</td><td>2.323 €</td><td>2.710 €</td><td>32.522 €</td></tr>
-            <tr><td>60.000 €</td><td>2.608 €</td><td>3.043 €</td><td>36.512 €</td></tr>
-          </tbody>
+          <tbody id="tabla-comparativa-body"></tbody>
         </table>
       </div>
 
@@ -361,34 +356,61 @@
       return Math.max(0, irpf - cuotaMinimo);
     }
 
+    function calcularNetoDesdeBruto(bruto, pagas, contrato, situacion) {
+      const brutoLimpio = Math.max(0, parseFloat(bruto) || 0);
+      const baseCotizacion = Math.min(brutoLimpio, 58914);
+      const tipoSS = contrato === 'indefinido' ? 0.0648 : 0.0658;
+      const ssAnual = baseCotizacion * tipoSS;
+
+      const baseIRPF = Math.max(0, brutoLimpio - ssAnual - 2000);
+      const irpfAnual = estimarIRPF(baseIRPF, situacion);
+
+      const netoAnual = Math.max(0, brutoLimpio - ssAnual - irpfAnual);
+      const netoMensual = netoAnual / pagas;
+      const porcentajeIRPF = brutoLimpio > 0 ? ((irpfAnual / brutoLimpio) * 100).toFixed(1).replace('.', ',') : '0,0';
+
+      return { brutoLimpio, ssAnual, irpfAnual, netoAnual, netoMensual, porcentajeIRPF };
+    }
+
+    function rellenarTablaComparativa() {
+      const tbody = document.getElementById('tabla-comparativa-body');
+      if (!tbody) return;
+
+      const tramosTabla = [15000, 18000, 20000, 24000, 28000, 30000, 35000, 40000, 50000, 60000];
+      const fmt = (n) => Math.round(n).toLocaleString('es-ES') + ' €';
+
+      tbody.innerHTML = tramosTabla.map((bruto) => {
+        const d14 = calcularNetoDesdeBruto(bruto, 14, 'indefinido', 'soltero');
+        const d12 = calcularNetoDesdeBruto(bruto, 12, 'indefinido', 'soltero');
+        return `
+          <tr>
+            <td>${fmt(bruto)}</td>
+            <td>${fmt(d14.netoMensual)}</td>
+            <td>${fmt(d12.netoMensual)}</td>
+            <td>${fmt(d14.netoAnual)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function calcular() {
-      const bruto = Math.max(0, parseFloat(document.getElementById('bruto').value) || 0);
+      const bruto = document.getElementById('bruto').value;
       const pagas = parseInt(document.getElementById('pagas').value, 10);
       const contrato = document.getElementById('contrato').value;
       const situacion = document.getElementById('situacion').value;
 
-      const baseCotizacion = Math.min(bruto, 58914);
-      const tipoSS = contrato === 'indefinido' ? 0.0648 : 0.0658;
-      const ssAnual = baseCotizacion * tipoSS;
-
-      const baseIRPF = Math.max(0, bruto - ssAnual - 2000);
-      const irpfAnual = estimarIRPF(baseIRPF, situacion);
-
-      const netoAnual = Math.max(0, bruto - ssAnual - irpfAnual);
-      const netoMensual = netoAnual / pagas;
-      const porcentajeIRPF = bruto > 0 ? ((irpfAnual / bruto) * 100).toFixed(1).replace('.', ',') : '0,0';
-
+      const res = calcularNetoDesdeBruto(bruto, pagas, contrato, situacion);
       const fmt = (n) => Math.round(n).toLocaleString('es-ES') + ' €';
 
-      document.getElementById('neto-mes').textContent = fmt(netoMensual);
-      document.getElementById('neto-anual').textContent = fmt(netoAnual);
-      document.getElementById('irpf-res').textContent = `${porcentajeIRPF}% (${fmt(irpfAnual)})`;
-      document.getElementById('ss-res').textContent = fmt(ssAnual);
+      document.getElementById('neto-mes').textContent = fmt(res.netoMensual);
+      document.getElementById('neto-anual').textContent = fmt(res.netoAnual);
+      document.getElementById('irpf-res').textContent = `${res.porcentajeIRPF}% (${fmt(res.irpfAnual)})`;
+      document.getElementById('ss-res').textContent = fmt(res.ssAnual);
 
       const filaExtra = document.getElementById('fila-extra');
       if (pagas === 14) {
         filaExtra.style.display = 'flex';
-        document.getElementById('paga-extra').textContent = fmt(netoMensual);
+        document.getElementById('paga-extra').textContent = fmt(res.netoMensual);
       } else {
         filaExtra.style.display = 'none';
       }
@@ -399,6 +421,7 @@
       document.getElementById(id).addEventListener('change', calcular);
     });
 
+    rellenarTablaComparativa();
     calcular();
   </script>
 </body>
