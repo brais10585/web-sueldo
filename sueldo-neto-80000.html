@@ -240,7 +240,7 @@
 
         <div class="form-group" id="grupo-neto" style="display: none;">
           <label for="neto-objetivo">Sueldo Neto Mensual Deseado (€)</label>
-          <input type="number" id="neto-objetivo" value="1600" min="0" max="100000" step="50" />
+          <input type="number" id="neto-objetivo" value="1600" min="0" max="5000000" step="50" />
         </div>
 
         <div class="form-group">
@@ -426,9 +426,9 @@
       if (objetivo === 0) return 0;
 
       let bajo = 0;
-      let alto = 1000000;
+      let alto = 20000000;
 
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 65; i++) {
         const medio = (bajo + alto) / 2;
         const res = calcularNetoDesdeBruto(medio, pagas, contrato, situacion);
         if (res.netoMensual < objetivo) {
