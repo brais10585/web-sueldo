@@ -32,17 +32,6 @@
     header h1 { font-size: 1.9rem; margin-bottom: 8px; }
     header p { color: var(--muted); margin: 0; }
 
-    .ad-slot {
-      background: #f1f5f9;
-      border: 1px dashed #cbd5e1;
-      color: #94a3b8;
-      text-align: center;
-      padding: 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      margin: 20px 0;
-    }
-
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -207,13 +196,11 @@
       <p id="subtitulo-principal">Descubre al instante cuánto cobrarás limpio al mes según tu salario bruto anual.</p>
     </header>
 
-    <div class="ad-slot">Espacio Publicitario Superior (Google AdSense)</div>
-
     <div class="grid">
       <div class="card">
         <div class="form-group">
           <label for="bruto">Salario Bruto Anual (€)</label>
-          <input type="number" id="bruto" value="28000" min="0" step="500" />
+          <input type="number" id="bruto" value="28000" min="0" max="1000000" step="500" />
         </div>
 
         <div class="form-group">
@@ -269,8 +256,6 @@
       </div>
     </div>
 
-    <div class="ad-slot">Espacio Publicitario Inferior (Google AdSense)</div>
-
     <section class="seo-content">
       <h2>Cálculos de sueldo más buscados</h2>
       <p>Consulta directamente el desglose para los salarios brutos más habituales:</p>
@@ -299,6 +284,7 @@
         <a href="sueldo-neto-60000.html">60.000 € brutos</a>
         <a href="sueldo-neto-70000.html">70.000 € brutos</a>
         <a href="sueldo-neto-80000.html">80.000 € brutos</a>
+        <a href="sueldo-neto-100000.html">100.000 € brutos</a>
       </div>
 
       <h2>Tabla orientativa: sueldo bruto a neto (2026)</h2>
