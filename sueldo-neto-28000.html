@@ -49,6 +49,36 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
 
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      padding: 8px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn:hover { background: transparent; color: var(--text); }
+
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
     .form-group { margin-bottom: 16px; }
     label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
 
@@ -63,7 +93,7 @@
 
     input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
 
-    button {
+    .calc-btn {
       width: 100%;
       padding: 12px;
       background: var(--primary);
@@ -76,7 +106,7 @@
       transition: background 0.15s;
     }
 
-    button:hover { background: var(--primary-hover); }
+    .calc-btn:hover { background: var(--primary-hover); }
 
     .result-box {
       background: var(--accent-bg);
@@ -198,9 +228,19 @@
 
     <div class="grid">
       <div class="card">
-        <div class="form-group">
+        <div class="mode-switch" role="tablist" aria-label="Modo de cálculo">
+          <button type="button" class="mode-btn active" id="btn-bruto-neto" onclick="cambiarModo('bruto-neto')">Bruto a Neto</button>
+          <button type="button" class="mode-btn" id="btn-neto-bruto" onclick="cambiarModo('neto-bruto')">Neto a Bruto</button>
+        </div>
+
+        <div class="form-group" id="grupo-bruto">
           <label for="bruto">Salario Bruto Anual (€)</label>
           <input type="number" id="bruto" value="28000" min="0" max="1000000" step="500" />
+        </div>
+
+        <div class="form-group" id="grupo-neto" style="display: none;">
+          <label for="neto-objetivo">Sueldo Neto Mensual Deseado (€)</label>
+          <input type="number" id="neto-objetivo" value="1600" min="0" max="100000" step="50" />
         </div>
 
         <div class="form-group">
@@ -228,17 +268,17 @@
           </select>
         </div>
 
-        <button type="button" onclick="calcular()">Calcular Sueldo Neto</button>
+        <button type="button" class="calc-btn" onclick="calcular()">Calcular</button>
       </div>
 
       <div class="card">
         <div class="result-box">
-          <span>Sueldo Neto Mensual</span>
+          <span id="etiqueta-principal">Sueldo Neto Mensual</span>
           <strong id="neto-mes">1.558 €</strong>
         </div>
 
         <ul class="breakdown">
-          <li><span>Neto Anual:</span> <strong id="neto-anual">21.819 €</strong></li>
+          <li id="fila-secundaria"><span>Neto Anual:</span> <strong id="neto-anual">21.819 €</strong></li>
           <li><span>Retención IRPF est.:</span> <strong id="irpf-res">15,6% (4.367 €)</strong></li>
           <li><span>Seguridad Social:</span> <strong id="ss-res">1.814 €</strong></li>
           <li id="fila-extra"><span>Cada paga extra (x2):</span> <strong id="paga-extra">1.558 €</strong></li>
@@ -332,6 +372,8 @@
   </div>
 
   <script>
+    let modoActual = 'bruto-neto';
+
     function estimarIRPF(baseImponible, situacion) {
       let irpf = 0;
       const tramos = [
@@ -379,6 +421,37 @@
       return { brutoLimpio, ssAnual, irpfAnual, netoAnual, netoMensual, porcentajeIRPF };
     }
 
+    function estimarBrutoDesdeNetoMensual(netoDeseado, pagas, contrato, situacion) {
+      const objetivo = Math.max(0, parseFloat(netoDeseado) || 0);
+      if (objetivo === 0) return 0;
+
+      let bajo = 0;
+      let alto = 1000000;
+
+      for (let i = 0; i < 60; i++) {
+        const medio = (bajo + alto) / 2;
+        const res = calcularNetoDesdeBruto(medio, pagas, contrato, situacion);
+        if (res.netoMensual < objetivo) {
+          bajo = medio;
+        } else {
+          alto = medio;
+        }
+      }
+
+      return Math.round((bajo + alto) / 2);
+    }
+
+    function cambiarModo(nuevoModo) {
+      modoActual = nuevoModo;
+      document.getElementById('btn-bruto-neto').classList.toggle('active', modoActual === 'bruto-neto');
+      document.getElementById('btn-neto-bruto').classList.toggle('active', modoActual === 'neto-bruto');
+
+      document.getElementById('grupo-bruto').style.display = modoActual === 'bruto-neto' ? 'block' : 'none';
+      document.getElementById('grupo-neto').style.display = modoActual === 'neto-bruto' ? 'block' : 'none';
+
+      calcular();
+    }
+
     function rellenarTablaComparativa() {
       const tbody = document.getElementById('tabla-comparativa-body');
       if (!tbody) return;
@@ -401,16 +474,29 @@
     }
 
     function calcular() {
-      const bruto = document.getElementById('bruto').value;
       const pagas = parseInt(document.getElementById('pagas').value, 10);
       const contrato = document.getElementById('contrato').value;
       const situacion = document.getElementById('situacion').value;
-
-      const res = calcularNetoDesdeBruto(bruto, pagas, contrato, situacion);
       const fmt = (n) => Math.round(n).toLocaleString('es-ES') + ' €';
 
-      document.getElementById('neto-mes').textContent = fmt(res.netoMensual);
-      document.getElementById('neto-anual').textContent = fmt(res.netoAnual);
+      let brutoCalculado = parseFloat(document.getElementById('bruto').value) || 0;
+      if (modoActual === 'neto-bruto') {
+        const netoObjetivo = document.getElementById('neto-objetivo').value;
+        brutoCalculado = estimarBrutoDesdeNetoMensual(netoObjetivo, pagas, contrato, situacion);
+      }
+
+      const res = calcularNetoDesdeBruto(brutoCalculado, pagas, contrato, situacion);
+
+      if (modoActual === 'neto-bruto') {
+        document.getElementById('etiqueta-principal').textContent = 'Salario Bruto Anual Estimado';
+        document.getElementById('neto-mes').textContent = fmt(res.brutoLimpio);
+        document.getElementById('fila-secundaria').innerHTML = `<span>Neto Mensual / Anual:</span> <strong>${fmt(res.netoMensual)} / ${fmt(res.netoAnual)}</strong>`;
+      } else {
+        document.getElementById('etiqueta-principal').textContent = 'Sueldo Neto Mensual';
+        document.getElementById('neto-mes').textContent = fmt(res.netoMensual);
+        document.getElementById('fila-secundaria').innerHTML = `<span>Neto Anual:</span> <strong id="neto-anual">${fmt(res.netoAnual)}</strong>`;
+      }
+
       document.getElementById('irpf-res').textContent = `${res.porcentajeIRPF}% (${fmt(res.irpfAnual)})`;
       document.getElementById('ss-res').textContent = fmt(res.ssAnual);
 
@@ -423,7 +509,7 @@
       }
     }
 
-    ['bruto', 'pagas', 'contrato', 'situacion'].forEach((id) => {
+    ['bruto', 'neto-objetivo', 'pagas', 'contrato', 'situacion'].forEach((id) => {
       document.getElementById(id).addEventListener('input', calcular);
       document.getElementById(id).addEventListener('change', calcular);
     });
