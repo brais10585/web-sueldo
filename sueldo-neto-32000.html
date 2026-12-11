@@ -93,6 +93,26 @@
 
     input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
 
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--accent-bg);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover { background: #dbeafe; }
+
     .calc-btn {
       width: 100%;
       padding: 12px;
@@ -236,11 +256,21 @@
         <div class="form-group" id="grupo-bruto">
           <label for="bruto">Salario Bruto Anual (€)</label>
           <input type="number" id="bruto" value="32000" min="0" max="1000000" step="500" />
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="establecerValorRapido('bruto', 24000)">24.000 €</button>
+            <button type="button" class="chip-btn" onclick="establecerValorRapido('bruto', 30000)">30.000 €</button>
+            <button type="button" class="chip-btn" onclick="establecerValorRapido('bruto', 40000)">40.000 €</button>
+          </div>
         </div>
 
         <div class="form-group" id="grupo-neto" style="display: none;">
           <label for="neto-objetivo">Sueldo Neto Mensual Deseado (€)</label>
-          <input type="number" id="neto-objetivo" value="1600" min="0" max="5000000" step="50" />
+          <input type="number" id="neto-objetivo" value="1600" min="0" max="1000000000000" step="50" />
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="establecerValorRapido('neto-objetivo', 1400)">1.400 €</button>
+            <button type="button" class="chip-btn" onclick="establecerValorRapido('neto-objetivo', 1800)">1.800 €</button>
+            <button type="button" class="chip-btn" onclick="establecerValorRapido('neto-objetivo', 2200)">2.200 €</button>
+          </div>
         </div>
 
         <div class="form-group">
@@ -428,7 +458,7 @@
       let bajo = 0;
       let alto = 1000000000000;
 
-      for (let i = 0; i < 65; i++) {
+      for (let i = 0; i < 80; i++) {
         const medio = (bajo + alto) / 2;
         const res = calcularNetoDesdeBruto(medio, pagas, contrato, situacion);
         if (res.netoMensual < objetivo) {
@@ -439,6 +469,13 @@
       }
 
       return Math.round((bajo + alto) / 2);
+    }
+
+    function establecerValorRapido(idInput, valor) {
+      const input = document.getElementById(idInput);
+      if (!input) return;
+      input.value = valor;
+      calcular();
     }
 
     function cambiarModo(nuevoModo) {
